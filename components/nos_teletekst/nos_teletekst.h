@@ -14,9 +14,15 @@ class NosTeletekst : public Component, public tessera::Plugin {
   void on_message(JsonObjectConst message) override;
   const std::string &page_text() const { return text_; }
   uint32_t version() const { return version_; }
+  const std::string &current() const { return current_; }
+  const std::string &next_sub() const { return sub_; }
+  bool loaded() const { return loaded_; }
+  // Another page: asked at the next tick.
+  void go(const std::string &page) { current_ = page, sub_.clear(), text_.clear(), loaded_ = false, next_ = 0, asked_ = 0, ++version_; }
 
  private:
-  std::string text_;
+  std::string text_, sub_, current_ = "101";
+  bool loaded_ = false;
   uint32_t asked_ = 0, next_ = 0, version_ = 0;
 };
 
