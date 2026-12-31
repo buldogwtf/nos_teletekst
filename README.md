@@ -4,9 +4,8 @@ The news headlines of NOS Teletekst page 101, with their page numbers, refreshed
 
 ## Set up
 
-1. Copy this folder to `tessera-plugins/nos_teletekst/` in Home Assistant's config folder.
-2. In the Tessera app, add the plugin to your screen.
-3. Add the tile "Teletekst 101", full page size on a 4 inch screen.
+1. In Tessera, open Plugins, choose Add with a link and paste https://github.com/buldogwtf/tessera-plugin-nos_teletekst (or find NOS in the list). Add it to a screen; the screen builds once
+2. 
 
 ## What leaves your home
 
