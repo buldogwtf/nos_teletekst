@@ -61,7 +61,7 @@ static constexpr int MOST = 10;
 
 class PageTile : public tessera::Tile {
  public:
-  explicit PageTile(const tessera::Plugin *plugin) : plugin_(plugin) {}
+  explicit PageTile(NosTeletekst *plugin) : plugin_(plugin) {}
 
   void create(const tessera::TileContext &c) override {
     width_ = c.width;
@@ -81,25 +81,11 @@ class PageTile : public tessera::Tile {
     message(plugin_->text("wait"));
   }
 
-  // A long text is only given to a fetch the screen asks for, so the tile asks, every two minutes.
   void on_tick(uint32_t epoch) override {
-    if (!epoch || (next_ && epoch < next_)) return;
-    JsonDocument request;
-    request["ask"] = "fetch:page";
-    request["data"]["part"] = 0;
-    asked_ = tessera::send(plugin_, request.as<JsonObjectConst>());
-    next_ = epoch + (asked_ ? 120 : 15);
-  }
-
-  void on_message(JsonObjectConst message_in) override {
-    if (message_in["re"].as<uint32_t>() != asked_) return;
-    const JsonObjectConst data = message_in["result"];
-    std::string text;
-    for (JsonVariantConst part : data["body"]["text"].as<JsonArrayConst>()) {
-      text += part | "";
-      text += ' ';
-    }
-    const std::vector<Row> rows = parse(text);
+    plugin_->refresh(epoch);
+    if (seen_ == plugin_->version()) return;
+    seen_ = plugin_->version();
+    const std::vector<Row> rows = parse(plugin_->page_text());
     if (rows.empty()) {
       // Keep the last headlines when an update brings nothing.
       if (!filled_) message(plugin_->text("failed"));
@@ -137,12 +123,34 @@ class PageTile : public tessera::Tile {
     lv_obj_set_pos(title_[0], 0, ui::line_height(Font::BODY) + ui::mm(1));
   }
 
-  const tessera::Plugin *plugin_;
+  NosTeletekst *plugin_;
   int width_ = 0, height_ = 0;
   bool filled_ = false;
-  uint32_t asked_ = 0, next_ = 0;
+  uint32_t seen_ = 0;
   lv_obj_t *head_{}, *title_[MOST]{}, *page_[MOST]{};
 };
+
+// A long text is only given to a fetch the screen asks for, so the plugin asks, every two minutes.
+void NosTeletekst::refresh(uint32_t epoch) {
+  if (!epoch || (next_ && epoch < next_)) return;
+  JsonDocument request;
+  request["ask"] = "fetch:page";
+  request["data"]["part"] = 0;
+  asked_ = tessera::send(this, request.as<JsonObjectConst>());
+  next_ = epoch + (asked_ ? 120 : 15);
+}
+
+void NosTeletekst::on_message(JsonObjectConst message) {
+  if (!asked_ || message["re"].as<uint32_t>() != asked_) return;
+  std::string text;
+  for (JsonVariantConst part : message["result"]["body"]["text"].as<JsonArrayConst>()) {
+    text += part | "";
+    text += ' ';
+  }
+  // Keep the last page when an update fails.
+  if (!text.empty() || text_.empty()) text_ = text;
+  ++version_;
+}
 
 void NosTeletekst::setup() {
   add_tile("page101", [this]() { return new PageTile(this); });
