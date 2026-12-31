@@ -1,5 +1,0 @@
-{
-  "_meta": { "name": "Nederlands" },
-  "screen": { "name": "NOS Teletekst 101", "wait": "Pagina 101 ophalen", "failed": "Pagina 101 is niet beschikbaar" },
-  "app": { "name": "NOS Teletekst", "summary": "De nieuwskoppen van NOS Teletekst pagina 101 op je scherm.", "tile_name": "Teletekst 101", "tile_example": "Het laatste nieuws" }
-}
