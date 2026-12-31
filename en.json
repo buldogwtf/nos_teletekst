@@ -1,5 +1,0 @@
-{
-  "_meta": { "name": "English" },
-  "screen": { "name": "NOS Teletekst 101", "wait": "Fetching page 101", "failed": "Page 101 is not available" },
-  "app": { "name": "NOS Teletekst", "summary": "The news headlines of NOS Teletekst page 101 on your screen.", "tile_name": "Teletekst 101", "tile_example": "The latest headlines" }
-}
