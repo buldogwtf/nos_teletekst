@@ -1,0 +1,33 @@
+id: nos_teletekst
+version: 0.1.0
+api: "0.39"
+icon: newspaper-variant-outline
+maintainer: your-github-name
+license: MIT
+stage: beta
+topics: [news]
+requires:
+  esphome: 2026.6.2
+  psram: true
+boards: any
+flash_kb: 8
+permissions:
+  network: [teletekst-data.nos.nl]
+attributes: [cloud]
+privacy: https://over.nos.nl/organisatie/privacy-reglement/
+fetch:
+  - id: page
+    url: https://teletekst-data.nos.nl/json/101
+    headers: { X-Part: "{part}" }
+    asked: [part]
+    every: 2m
+    map:
+      fields:
+        body: { path: content, as: pages, page: "{part}" }
+tiles:
+  - id: page101
+    name: tile_name
+    icon: newspaper-variant-outline
+    sizes: { min: 2x2, max: 2x3, full: true }
+    memory: 2400
+    example: tile_example
